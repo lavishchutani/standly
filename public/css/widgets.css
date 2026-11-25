@@ -40,7 +40,11 @@
 @media(prefers-reduced-motion:reduce){.map-dots circle,.face-indicator button:after{transition:none}}
 
 /* Compact Tasks launcher that expands into a glassy, animated list panel. */
-.standly-card[data-widget=notes]{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(350px,calc(100vw - 32px));height:58px;min-height:0;border-radius:20px!important;background:transparent!important;overflow:hidden;transition:height .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.standly-card[data-widget=notes]{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(195px,calc(50vw - 24px));height:58px;min-height:0;border-radius:20px!important;background:transparent!important;overflow:hidden;transition:height .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .6s ease,width .42s cubic-bezier(.2,.8,.2,1)}
+.standly-card[data-widget=notes].tasks-open{width:min(350px,calc(100vw - 32px));z-index:21}
+.work-toggle span:first-of-type,.tasks-toggle span:first-of-type{white-space:nowrap}
+.standly-card[data-widget=notes]:not(.tasks-open) .notes-count{display:none}
+@media(min-width:460px){.standly-card[data-widget=notes]:not(.tasks-open) .notes-count{display:inline}}
 .widget-notes{height:100%;padding:0;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(145deg,#ffffff14,#ffffff06 55%,#ffffff0b);box-shadow:0 12px 42px #0008,inset 0 1px 0 #ffffff20;backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);overflow:hidden}
 .tasks-toggle{width:100%;height:56px;min-height:56px;display:flex;align-items:center;gap:11px;padding:0 14px;border:0;background:transparent;text-align:left;color:#f4f4f6}
 .tasks-toggle>svg{width:21px;height:21px;fill:none;stroke:#eab36b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #eab36b55)}
@@ -70,3 +74,53 @@
 @media(orientation:landscape) and (max-height:500px){.music-sheet{max-width:560px;padding:12px 24px}.player-cover{width:140px;float:left;margin:0 22px 18px 0}.player-title{font-size:22px}.queue-heading{clear:both}.widget-music{padding:10px 12px 6px;column-gap:10px}}
 
 button.music-meta{display:block;width:100%;padding:0;background:none;border:0;text-align:left;color:inherit;min-width:0;border-radius:4px}.music-source{font-size:7.5px;letter-spacing:.09em}
+
+/* Work Timer: a daily focus-time ring that mirrors the Tasks pill's
+   collapse/expand language, floating on the opposite corner. */
+.standly-card[data-widget=worktimer]{position:fixed;z-index:20;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:min(195px,calc(50vw - 24px));height:58px;min-height:0;border-radius:20px!important;background:transparent!important;overflow:hidden;transition:height .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .6s ease,width .42s cubic-bezier(.2,.8,.2,1)}
+.standly-card[data-widget=worktimer].work-open{width:min(350px,calc(100vw - 32px));z-index:21}
+.standly-card[data-widget=worktimer]:not(.work-open) .work-readout{display:none}
+@media(min-width:460px){.standly-card[data-widget=worktimer]:not(.work-open) .work-readout{display:inline}}
+.widget-worktimer{height:100%;padding:0;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(145deg,#ffffff14,#ffffff06 55%,#ffffff0b);box-shadow:0 12px 42px #0008,inset 0 1px 0 #ffffff20;backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);overflow:hidden}
+.work-toggle{width:100%;height:56px;min-height:56px;display:flex;align-items:center;gap:11px;padding:0 14px;border:0;background:transparent;text-align:left;color:#f4f4f6}
+.work-toggle>svg{width:21px;height:21px;color:#9acbb7;flex:none;filter:drop-shadow(0 0 8px #9acbb755)}
+.work-toggle>span:first-of-type{font-size:14px;font-weight:620;letter-spacing:-.02em}
+.work-readout{margin-left:auto;margin-right:0;font-size:10px;color:#b7b7c0;background:#ffffff0c;padding:5px 9px;border-radius:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.work-toggle>i{width:8px;height:8px;border-right:1.5px solid #aaaab2;border-bottom:1.5px solid #aaaab2;transform:rotate(45deg) translateY(-2px);transition:transform .35s cubic-bezier(.2,.8,.2,1);margin-left:2px;flex:none}
+.work-open .work-toggle>i{transform:rotate(225deg) translate(-2px,-1px)}
+.work-panel{display:flex;flex-direction:column;align-items:center;min-height:0;max-height:0;padding:0 16px;opacity:0;transform:translateY(10px);overflow:hidden;transition:max-height .42s cubic-bezier(.2,.8,.2,1),padding .35s,opacity .25s,transform .35s}
+.work-open{height:min(460px,72dvh)!important;box-shadow:0 20px 70px #000b,inset 0 1px 0 #ffffff20!important}
+.work-open .work-panel{height:calc(100% - 56px);max-height:calc(72dvh - 56px);padding:0 16px 14px;opacity:1;transform:translateY(0);overflow:auto}
+.work-header{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:34px;flex:none}
+.work-heading strong{font-size:11px;font-weight:650;letter-spacing:.08em;color:#a4a4ac}
+.work-reset{border:0;background:#ffffff0c;color:#cfcfd6;font-size:11px;padding:6px 10px;border-radius:20px}
+.work-reset:active{opacity:.6}
+.work-ring-wrap{position:relative;width:min(70cqw,190px);aspect-ratio:1;margin:14px auto 6px;container-type:inline-size;flex:none}
+.work-ring{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring-track{fill:none;stroke:#ffffff14;stroke-width:10}
+.ring-progress{fill:none;stroke:#9acbb7;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.is-running .ring-progress{filter:drop-shadow(0 0 10px #9acbb766)}
+.work-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.work-elapsed{font-variant-numeric:tabular-nums;font-size:min(28px,15cqw);font-weight:650;letter-spacing:-.02em;color:#f1f6f3}
+.work-target{border:0;background:none;color:#8e8e94;font-size:12px}
+.work-target-value{color:#cfe9db;font-weight:600}
+.work-target-editor{width:100%;display:flex;flex-direction:column;gap:10px;margin:6px 0 2px;flex:none}
+.work-target-editor[hidden]{display:none}
+.work-stepper{display:flex;align-items:center;justify-content:center;gap:18px}
+.work-stepper button{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;border:1px solid #3a3a3e;background:#1c1c1f;color:#eee;font-size:18px;line-height:1}
+.step-value{font-size:13px;color:#cfcfd6;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.work-primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:220px;height:48px;margin:12px 0 2px;border:0;border-radius:24px;background:#9acbb7;color:#0d1c15;font-weight:650;font-size:14px;transition:transform .2s,background .3s;flex:none}
+.work-primary:active{transform:scale(.96)}
+.work-primary[aria-pressed=true]{background:#e4b4a5;color:#2b150f}
+.work-primary svg{width:18px;height:18px;fill:currentColor}
+.work-status{color:#8e8e94;font-size:11px;margin:4px 0 10px;text-align:center;flex:none}
+@media(min-width:700px) and (min-height:501px){.work-ring-wrap{width:min(60cqw,220px)}.work-elapsed{font-size:min(32px,15cqw)}}
+@media(orientation:landscape) and (max-height:500px){.work-open{height:min(320px,82dvh)!important}.work-ring-wrap{margin:8px auto 4px;width:min(50cqw,140px)}.work-status{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.standly-card[data-widget=worktimer],.work-toggle>i,.work-panel,.ring-progress,.work-primary{transition:none}}
+@media(max-width:380px){.standly-card[data-widget=notes],.standly-card[data-widget=worktimer]{width:min(320px,calc(100vw - 24px))}}
+
+/* Only one floating pill is ever interactive at a time: while either Tasks
+   or Work is expanded into its full panel, the other recedes completely
+   rather than overlapping it. */
+#grid:has(.tasks-open) .standly-card[data-widget=worktimer]:not(.work-open),
+#grid:has(.work-open) .standly-card[data-widget=notes]:not(.tasks-open){opacity:0;pointer-events:none}

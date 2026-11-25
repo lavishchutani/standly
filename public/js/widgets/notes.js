@@ -39,9 +39,11 @@ const NotesWidget = {
       }
     };
     const save = () => { Storage.set('notes.items', items); render(); };
+    const card = el.closest('.standly-card');
     tasksToggle.onclick = () => {
-      const open = !el.classList.contains('tasks-open');
-      el.classList.toggle('tasks-open', open);
+      const open = !card.classList.contains('tasks-open');
+      if (open) document.querySelector('.standly-card[data-widget="worktimer"]')?.__closeWork?.();
+      card.classList.toggle('tasks-open', open);
       tasksToggle.setAttribute('aria-expanded', String(open));
       tasksPanel.inert = !open;
     };

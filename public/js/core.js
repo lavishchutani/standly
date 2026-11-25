@@ -1,6 +1,7 @@
 // Local widget shell: no remote layout library is required to render the app.
-// Music remains in the project for later, but is temporarily hidden from the dashboard.
-const WIDGETS = [ClockWidget, NotesWidget];
+// Music remains in the project for later (no Apple Music / streaming
+// connection yet), and is still intentionally left out of the dashboard.
+const WIDGETS = [ClockWidget, NotesWidget, WorkTimerWidget];
 
 function buildGrid() {
   const grid = document.getElementById("grid");
@@ -28,42 +29,57 @@ function keepScreenAwake() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") request(); });
 }
 
-function enterFullscreen() {
+// Browsers only grant real (chrome-hiding) Fullscreen from a user gesture,
+// so this is requested silently on the first tap/key anywhere -- but unlike
+// before, it is a pure side effect: it never toggles a layout class, so it
+// can never swallow the tap that was meant for a real control underneath.
+function requestFullscreenSilently() {
   const root = document.documentElement;
   if (document.fullscreenElement || !root.requestFullscreen) return;
   root.requestFullscreen().catch(() => {});
+}
+
+// Standly is always shown in its full, glanceable "StandBy" layout -- there
+// is no separate mode to fall into or get stuck in. The only thing that
+// changes with use is how insistent the chrome looks: after a few idle
+// seconds the header, footer and the two floating widget pills settle to a
+// quiet, dimmed state (never hidden, never un-clickable) so the clock can
+// breathe; touching anywhere instantly wakes them again, same tap included.
+function initIdleChrome() {
+  const body = document.body;
+  let timer = null;
+  const wake = () => {
+    body.classList.remove("chrome-dim");
+    clearTimeout(timer);
+    timer = setTimeout(() => body.classList.add("chrome-dim"), 5000);
+  };
+  ["pointerdown", "pointermove", "keydown", "wheel"].forEach((evt) => document.addEventListener(evt, wake, { passive: true }));
+  wake();
+}
+
+// Tapping the time itself (not the swipe, not any button) is the one
+// deliberate gesture that goes a layer deeper: it hides only the clock's own
+// secondary labels (weekday, date, face dots, world list) for a purer
+// glanceable face. It never touches the header or the widget pills, so
+// settings and your lists stay reachable exactly as before.
+function initUltraMinimal() {
+  document.querySelector("#grid").addEventListener("click", (event) => {
+    if (event.target.closest(".clock-time, .analog-face, .world-time")) {
+      document.body.classList.toggle("ultra-minimal");
+    }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   buildGrid();
   registerServiceWorker();
   keepScreenAwake();
+  initIdleChrome();
+  initUltraMinimal();
 
-  // Browsers only allow fullscreen from a user gesture. Request it on the
-  // first tap/click or keyboard activation anywhere in the app.
-  let enteredAt = 0;
-  const requestOnEntry = () => {
-    enteredAt = performance.now();
-    document.body.classList.add("clock-focus-mode");
-    enterFullscreen();
-    document.removeEventListener("pointerdown", requestOnEntry);
-    document.removeEventListener("keydown", requestOnEntry);
-  };
-  document.addEventListener("pointerdown", requestOnEntry, { once: true });
-  document.addEventListener("keydown", requestOnEntry, { once: true });
-
-  const leaveFocusMode = () => {
-    document.body.classList.remove("clock-focus-mode");
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  };
+  document.addEventListener("pointerdown", requestFullscreenSilently, { once: true });
+  document.addEventListener("keydown", requestFullscreenSilently, { once: true });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("clock-focus-mode")) leaveFocusMode();
-  });
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && document.body.classList.contains("clock-focus-mode")) leaveFocusMode();
-  });
-  document.querySelector("#grid").addEventListener("click", (event) => {
-    if (!document.body.classList.contains("clock-focus-mode") || performance.now() - enteredAt < 500) return;
-    if (event.target.closest(".clock-time, .analog-face, .world-time")) leaveFocusMode();
+    if (event.key === "Escape" && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   });
 });

@@ -112,5 +112,42 @@
     </div>
   </div>
 </template>
-<script src="js/storage.js"></script><script src="js/world-data.js"></script><script src="js/widgets/clock.js"></script><script src="js/widgets/notes.js"></script><script src="js/core.js"></script>
+<template id="tpl-worktimer">
+  <div class="widget widget-worktimer">
+    <button type="button" class="work-toggle" aria-expanded="false" aria-controls="work-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Work</span><span class="work-readout" aria-label="Today's progress">0h 00m / 8h</span><i aria-hidden="true"></i>
+    </button>
+    <div class="work-panel" id="work-panel" inert>
+      <div class="work-header"><div class="work-heading"><strong>TODAY'S FOCUS</strong></div><button type="button" class="work-reset" aria-label="Reset today's time">Reset</button></div>
+      <div class="work-ring-wrap">
+        <svg class="work-ring" viewBox="0 0 160 160" aria-hidden="true">
+          <circle class="ring-track" cx="80" cy="80" r="70"/>
+          <circle class="ring-progress" cx="80" cy="80" r="70"/>
+        </svg>
+        <div class="work-center">
+          <div class="work-elapsed clock-digits" aria-live="polite">00:00:00</div>
+          <button type="button" class="work-target" aria-label="Change daily target">of <span class="work-target-value">8h</span> target</button>
+        </div>
+      </div>
+      <div class="work-target-editor" hidden>
+        <div class="seg" role="group" aria-label="Quick target" data-opt="quick-target">
+          <button type="button" data-val="4">4h</button><button type="button" data-val="6">6h</button><button type="button" data-val="8">8h</button><button type="button" data-val="10">10h</button>
+        </div>
+        <div class="work-stepper">
+          <button type="button" class="step-down" aria-label="Decrease target by 30 minutes">−</button>
+          <span class="step-value">8h</span>
+          <button type="button" class="step-up" aria-label="Increase target by 30 minutes">+</button>
+        </div>
+      </div>
+      <button type="button" class="work-primary" aria-pressed="false">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9Z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        <span class="work-primary-label">Start</span>
+      </button>
+      <p class="work-status" aria-live="polite">Ready when you are.</p>
+    </div>
+  </div>
+</template>
+<script src="js/storage.js"></script><script src="js/world-data.js"></script><script src="js/widgets/clock.js"></script><script src="js/widgets/notes.js"></script><script src="js/widgets/worktimer.js"></script><script src="js/core.js"></script>
 </body></html>
