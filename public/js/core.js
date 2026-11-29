@@ -57,29 +57,17 @@ function initIdleChrome() {
   wake();
 }
 
-// Tapping the time itself (not the swipe, not any button) is the one
-// deliberate gesture that goes a layer deeper: it hides only the clock's own
-// secondary labels (weekday, date, face dots, world list) for a purer
-// glanceable face. It never touches the header or the widget pills, so
-// settings and your lists stay reachable exactly as before.
-function initUltraMinimal() {
-  document.querySelector("#grid").addEventListener("click", (event) => {
-    if (event.target.closest(".clock-time, .analog-face, .world-time")) {
-      document.body.classList.toggle("ultra-minimal");
-    }
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   buildGrid();
+  ViewSystem.init();
+  SlotWidgets.init();
+  document.getElementById("preview-settings")?.addEventListener("click", () => document.getElementById("clock-sheet")?.showModal());
   registerServiceWorker();
   keepScreenAwake();
   initIdleChrome();
-  initUltraMinimal();
-
   document.addEventListener("pointerdown", requestFullscreenSilently, { once: true });
   document.addEventListener("keydown", requestFullscreenSilently, { once: true });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (event.key === "Escape" && document.fullscreenElement && !document.querySelector("dialog[open], .slot-widget[data-mode='panel']")) document.exitFullscreen().catch(() => {});
   });
 });
