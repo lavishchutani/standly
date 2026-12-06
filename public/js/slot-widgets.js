@@ -86,7 +86,7 @@ const SlotWidgets = {
   // --- Drag (P2: doesn't hijack normal taps) ---
   _bindDrag(slot) {
     const el = slot.el;
-    let dragging = false, startX, startY, origLeft, origTop, suppressClick = false;
+    let dragging = false, startX, startY, origLeft, origTop, latestX, latestY, frame = 0, suppressClick = false;
     el.addEventListener('click', (e) => {
       if (!suppressClick) return;
       e.preventDefault();
@@ -101,8 +101,10 @@ const SlotWidgets = {
       dragging = false;
       suppressClick = false;
       startX = e.clientX; startY = e.clientY;
+      latestX = startX; latestY = startY;
       const rect = el.getBoundingClientRect();
       origLeft = rect.left; origTop = rect.top;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
       if (e.pointerType !== 'mouse' || e.button === 0) e.preventDefault(); // Prevent selection without blocking icon clicks.
     });
 
@@ -110,22 +112,34 @@ const SlotWidgets = {
       if (startX == null) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (!dragging && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      latestX = e.clientX; latestY = e.clientY;
+      if (!dragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
         dragging = true;
         el.classList.add('is-dragging');
         el.style.position = 'fixed';
-      }
-      if (dragging) {
-        el.style.left = `${origLeft + dx}px`;
-        el.style.top = `${origTop + dy}px`;
+        el.style.left = `${origLeft}px`;
+        el.style.top = `${origTop}px`;
         el.style.right = 'auto';
         el.style.bottom = 'auto';
       }
+      if (dragging) {
+        if (!frame) frame = requestAnimationFrame(() => {
+          frame = 0;
+          el.style.left = `${origLeft + latestX - startX}px`;
+          el.style.top = `${origTop + latestY - startY}px`;
+        });
+      }
     };
 
-    const onUp = () => {
+    const onUp = (e) => {
       if (startX == null) return;
       if (dragging) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        el.style.left = `${origLeft + dx}px`;
+        el.style.top = `${origTop + dy}px`;
         suppressClick = true;
         window.setTimeout(() => { suppressClick = false; }, 500);
         dragging = false;
@@ -162,6 +176,13 @@ const SlotWidgets = {
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (dragging && startX != null) {
+        el.style.left = `${origLeft + latestX - startX}px`;
+        el.style.top = `${origTop + latestY - startY}px`;
+        this._savePositions();
+      }
       dragging = false; startX = null; startY = null;
       el.classList.remove('is-dragging');
     });

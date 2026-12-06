@@ -151,7 +151,7 @@ const ClockWidget = {
     syncControls();
     setNightMode(Storage.get("nightMode", false));
     render();
-    setInterval(render, 1000);
+    setInterval(() => { if (!document.hidden) render(); }, 1000);
 
     document.querySelector(".clock-options").addEventListener("click", () => dialog.showModal());
     el.querySelectorAll("[data-face]").forEach((b) => b.addEventListener("click", () => selectFace(b.dataset.face)));
@@ -177,16 +177,21 @@ const ClockWidget = {
     dialog.querySelector("#night-mode-toggle").addEventListener("click", (e) => setNightMode(e.currentTarget.getAttribute("aria-pressed") !== "true"));
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 
-    let startX = null;
-    el.addEventListener("pointercancel", () => { startX = null; });
-    el.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) startX = e.clientX; });
+    let startX = null, startY = null;
+    el.addEventListener("pointercancel", () => { startX = startY = null; });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, input, textarea")) return;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
     el.addEventListener("pointerup", (e) => {
-      if (startX === null || dialog.open) return;
-      const delta = e.clientX - startX;
-      startX = null;
-      if (Math.abs(delta) < 55) return;
+      if (startX === null || startY === null || dialog.open) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = startY = null;
+      if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.15) return;
       const current = faceNames.indexOf(el.dataset.style);
-      selectFace(faceNames[(current + (delta < 0 ? 1 : faceNames.length - 1)) % faceNames.length]);
+      selectFace(faceNames[(current + (dy < 0 ? 1 : faceNames.length - 1)) % faceNames.length]);
     });
   }
 };

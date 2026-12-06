@@ -1,4 +1,4 @@
-const CACHE_NAME = 'standly-shell-v13';
+const CACHE_NAME = 'standly-shell-v15';
 const SHELL_FILES = ['./', './index.html', './manifest.json', './css/core.css', './css/widgets.css', './css/views.css', './js/core.js', './js/views.js', './js/slot-widgets.js', './js/storage.js', './js/world-data.js', './js/widgets/clock.js', './js/vendor/jsmediatags.min.js', './js/widgets/music.js', './js/widgets/notes.js', './js/widgets/worktimer.js', './icons/icon-180.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES)));

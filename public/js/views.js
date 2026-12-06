@@ -16,7 +16,6 @@ const ViewSystem = {
   _autoEnabled: true,
   _swipeX0: null,
   _swipeY0: null,
-  _swipeSource: null,
 
   init() {
     this._container = document.getElementById('view-container');
@@ -35,19 +34,27 @@ const ViewSystem = {
   },
 
   goto(i, anim = true) {
-    if (i < 0 || i >= this.VIEWS.length || i === this._idx) return;
+    const target = (i + this.VIEWS.length) % this.VIEWS.length;
+    if (target === this._idx) return;
     const prev = this._idx;
-    this._idx = i;
-    this._apply(anim);
+    this._idx = target;
+    const wrapForward = prev === this.VIEWS.length - 1 && target === 0;
+    const wrapBackward = prev === 0 && target === this.VIEWS.length - 1;
+    if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches && (wrapForward || wrapBackward)) {
+      this._apply(anim, true);
+      this._animateWrap(wrapForward);
+    } else {
+      this._apply(anim);
+    }
     this._resetAuto();
-    document.dispatchEvent(new CustomEvent('viewchange', { detail: { view: this.VIEWS[i], index: i, prev } }));
+    document.dispatchEvent(new CustomEvent('viewchange', { detail: { view: this.VIEWS[target], index: target, prev } }));
   },
 
   current() { return this._idx; },
   name() { return this.VIEWS[this._idx]; },
 
-  _apply(anim) {
-    this._container.style.transform = `translateX(${-this._idx * (100 / 3)}%)`;
+  _apply(anim, preserveTransform = false) {
+    if (!preserveTransform) this._container.style.transform = `translateX(${-this._idx * (100 / 3)}%)`;
     const app = document.getElementById('app');
     this.VIEWS.forEach(v => app.classList.remove(`on-${v}`));
     app.classList.add(`on-${this.VIEWS[this._idx]}`);
@@ -66,6 +73,44 @@ const ViewSystem = {
       const show = this._idx > 0 && (this._idx !== 2 || app.classList.contains('has-wallpaper'));
       layer.classList.toggle('slots-active', show);
     }
+  },
+
+  _animateWrap(forward) {
+    const panes = [...this._container.children];
+    const clone = (forward ? panes[0] : panes[panes.length - 1]).cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.inert = true;
+    clone.style.pointerEvents = 'none';
+    clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+
+    this._container.style.transition = 'none';
+    if (forward) {
+      this._container.appendChild(clone);
+      this._container.style.transform = `translateX(${-2 * (100 / 3)}%)`;
+    } else {
+      this._container.prepend(clone);
+      this._container.style.transform = `translateX(${-(100 / 3)}%)`;
+    }
+    this._container.offsetWidth; // Commit the starting position before animating.
+    this._container.style.transition = '';
+    requestAnimationFrame(() => {
+      this._container.style.transform = forward ? 'translateX(-100%)' : 'translateX(0%)';
+    });
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      clone.remove();
+      this._container.style.transition = 'none';
+      this._container.style.transform = `translateX(${-this._idx * (100 / 3)}%)`;
+      this._container.offsetWidth;
+      this._container.style.transition = '';
+    };
+    this._container.addEventListener('transitionend', (event) => {
+      if (event.target === this._container && event.propertyName === 'transform') cleanup();
+    }, { once: true });
+    setTimeout(cleanup, 700); // Also clean up when the browser skips transitionend.
   },
 
   _buildDots() {
@@ -88,7 +133,6 @@ const ViewSystem = {
       if (e.target.closest('button, input, textarea, dialog[open], .slot-widget, .slot-panel, .tasks-panel:not([inert]), .work-panel:not([inert])')) return;
       this._swipeX0 = e.clientX;
       this._swipeY0 = e.clientY;
-      this._swipeSource = e.target;
     }, { passive: true });
 
     document.addEventListener('pointerup', (e) => {
@@ -101,11 +145,8 @@ const ViewSystem = {
       // Must be a clear horizontal gesture
       if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
 
-      // On home view, inside the clock widget → let clock-face swipe handle it
-      if (this._idx === 0 && this._swipeSource?.closest('.widget-clock')) return;
-
-      if (dx < 0 && this._idx < this.VIEWS.length - 1) this.goto(this._idx + 1);
-      else if (dx > 0 && this._idx > 0) this.goto(this._idx - 1);
+      if (dx < 0) this.goto(this._idx + 1);
+      else this.goto(this._idx - 1);
     }, { passive: true });
 
     document.addEventListener('pointercancel', () => {
@@ -123,9 +164,9 @@ const ViewSystem = {
       if (inControl && !modified) return;
 
       if (e.key === 'ArrowRight') {
-        if (this._idx < this.VIEWS.length - 1) { this.goto(this._idx + 1); e.preventDefault(); }
+        this.goto(this._idx + 1); e.preventDefault();
       } else if (e.key === 'ArrowLeft') {
-        if (this._idx > 0) { this.goto(this._idx - 1); e.preventDefault(); }
+        this.goto(this._idx - 1); e.preventDefault();
       }
     });
   },
@@ -269,7 +310,7 @@ const PreviewRenderer = {
 };
 
 // Update preview clock every second
-setInterval(() => PreviewRenderer.render(), 1000);
+setInterval(() => { if (!document.hidden) PreviewRenderer.render(); }, 1000);
 
 // =================================================================
 // WALLPAPER MANAGER — IndexedDB-persisted user wallpaper
@@ -293,7 +334,7 @@ const WallpaperManager = {
     if (remove) remove.addEventListener('click', () => this.remove());
 
     this.load();
-    setInterval(() => this._renderClock(), 1000);
+    setInterval(() => { if (!document.hidden) this._renderClock(); }, 1000);
     this._renderClock();
   },
 

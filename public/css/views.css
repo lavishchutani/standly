@@ -36,6 +36,7 @@
   height: 100%;
   transition: transform var(--duration-view) var(--ease-smooth);
   will-change: transform;
+  touch-action: pan-y;
 }
 @media (prefers-reduced-motion: reduce) {
   .view-container { transition: none; }
@@ -209,10 +210,12 @@
 
 /* Preview dim (after idle, when auto-preview enabled) */
 .preview-dimmed .preview-clock-container {
-  opacity: .4;
+  opacity: 1;
   transition: opacity 2.5s ease;
 }
-.preview-dimmed .preview-clock-time { opacity: .8; }
+.preview-dimmed .preview-clock-time { opacity: 1; }
+.preview-dimmed .preview-clock-weekday,
+.preview-dimmed .preview-clock-date { opacity: .48; }
 @media (prefers-reduced-motion: reduce) {
   .preview-dimmed .preview-clock-container { transition: none; }
 }
@@ -448,10 +451,15 @@
 
 /* Dragging */
 .slot-widget.is-dragging { opacity: .85; z-index: 40; }
+.slot-widget.is-dragging { transition: none !important; cursor: grabbing; }
 .slot-widget.is-dragging .slot-content {
   box-shadow: var(--shadow-glass-elevated);
   transform: scale(1.04);
 }
+
+/* Gestures replace the visible view picker. Keep the carousel drag-friendly. */
+.view-nav { display: none !important; }
+.widget-clock { touch-action: none; }
 
 /* =================================================================
    AUTO-PREVIEW SETTING — in clock sheet
@@ -661,8 +669,6 @@
     linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,0) 47%, rgba(123,165,255,.09));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -34px 80px rgba(81,128,255,.1),
     0 26px 90px rgba(0,0,0,.68), 0 0 72px rgba(50,103,228,.16);
-  backdrop-filter: blur(12px) saturate(1.45);
-  -webkit-backdrop-filter: blur(12px) saturate(1.45);
 }
 .widget-clock:after {
   content: '';
